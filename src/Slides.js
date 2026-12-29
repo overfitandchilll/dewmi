@@ -1,0 +1,110 @@
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Background from './Background';
+import Sparkle from './Sparkle';
+import TillyJar from './TillyJar';
+import { photoUri } from './photos';
+import { colors, fonts, sparkleColors } from './theme';
+
+// The same 4:5 shape as an Instagram portrait post.
+export const SLIDE = { width: 320, height: 400 };
+
+const Photo = ({ win, style }) => <Image source={{ uri: photoUri(win.photo) }} style={[styles.photo, style]} />;
+
+function Cover({ photos, label }) {
+  return (
+    <Background style={styles.slide}>
+      <Sparkle color="#FFFFFF" size={46} style={{ position: 'absolute', left: 24, top: 34 }} />
+      <Sparkle color="#FFFFFF" size={56} style={{ position: 'absolute', right: 20, top: 110 }} />
+      {photos[0] && <Photo win={photos[0]} style={{ left: 80, top: 28, width: 160, height: 216, borderTopLeftRadius: 80, borderTopRightRadius: 80 }} />}
+      {photos[1] && <Photo win={photos[1]} style={{ left: 28, top: 160, width: 96, height: 96, borderRadius: 48 }} />}
+      {photos[2] && <Photo win={photos[2]} style={{ right: 30, top: 178, width: 90, height: 90, borderRadius: 45 }} />}
+      <View style={photos[0] ? styles.coverWords : styles.middle}>
+        <Text style={styles.coverTitle}>my week in{'\n'}little wins</Text>
+        <Text style={styles.note}>{label}</Text>
+      </View>
+    </Background>
+  );
+}
+
+function PhotoGrid({ photos }) {
+  return (
+    <View style={[styles.slide, { backgroundColor: '#FFFAFD', padding: 22 }]}>
+      <Text style={styles.heading}>little joys</Text>
+      <View style={styles.grid}>
+        {photos.map((win) => (
+          <View key={win.id} style={{ width: 132 }}>
+            <Image source={{ uri: photoUri(win.photo) }} style={styles.gridPhoto} />
+            <Text style={styles.caption} numberOfLines={1}>{win.text}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function BigWin({ win }) {
+  return (
+    <View style={[styles.slide, { backgroundColor: '#E7DEFC' }]}>
+      {win.photo && <Photo win={win} style={{ left: 40, top: 28, width: 240, height: 240, borderTopLeftRadius: 120, borderTopRightRadius: 120 }} />}
+      <View style={win.photo ? styles.coverWords : styles.middle}>
+        <Text style={styles.note}>Big win of the week</Text>
+        <Text style={styles.winTitle} numberOfLines={3}>{win.text}</Text>
+      </View>
+    </View>
+  );
+}
+
+function QuietWins({ wins }) {
+  return (
+    <View style={[styles.slide, { backgroundColor: '#FDE3ED', padding: 28 }]}>
+      <Text style={[styles.heading, { textAlign: 'left', marginBottom: 10 }]}>and the quiet ones</Text>
+      {wins.map((win, i) => (
+        <View key={win.id} style={styles.quietRow}>
+          <Sparkle color={sparkleColors[i % 5]} size={18} />
+          <Text style={styles.quietText} numberOfLines={1}>{win.text}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function TillySlide({ count, name }) {
+  return (
+    <Background style={[styles.slide, { alignItems: 'center' }]}>
+      <TillyJar count={count} happy size={224} />
+      <Text style={[styles.winTitle, { marginTop: -2 }]}>
+        {count === 1 ? '1 little win' : `${count} little wins`},{'\n'}one happy {name}
+      </Text>
+      <Text style={[styles.note, { fontSize: 13 }]}>Grown in Dewmi</Text>
+    </Background>
+  );
+}
+
+// Look at the week and decide which slides it needs.
+export function makeSlides(wins, name, label) {
+  const photos = wins.filter((win) => win.photo);
+  const quiet = wins.filter((win) => !win.photo);
+  const big = wins.find((win) => win.big);
+  const slides = [{ id: 'cover', view: <Cover photos={photos.slice(0, 3)} label={label} /> }];
+  if (photos.length >= 2) slides.push({ id: 'photos', view: <PhotoGrid photos={photos.slice(0, 4)} /> });
+  if (big) slides.push({ id: 'big', view: <BigWin win={big} /> });
+  if (quiet.length > 0) slides.push({ id: 'quiet', view: <QuietWins wins={quiet.slice(0, 6)} /> });
+  slides.push({ id: 'tilly', view: <TillySlide count={wins.length} name={name} /> });
+  return slides;
+}
+
+const styles = StyleSheet.create({
+  slide: { ...SLIDE, overflow: 'hidden' },
+  photo: { position: 'absolute', borderWidth: 4, borderColor: '#FFFFFF', borderRadius: 20 },
+  coverWords: { position: 'absolute', left: 20, right: 20, bottom: 20, alignItems: 'center' },
+  middle: { flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center' },
+  coverTitle: { textAlign: 'center', fontFamily: fonts.title, fontSize: 39, lineHeight: 42, color: colors.ink },
+  heading: { textAlign: 'center', fontFamily: fonts.title, fontSize: 33, lineHeight: 40, color: colors.ink },
+  winTitle: { textAlign: 'center', fontFamily: fonts.title, fontSize: 32, lineHeight: 35, color: colors.ink },
+  note: { marginTop: 4, textAlign: 'center', fontFamily: fonts.body, fontSize: 14, color: colors.ink },
+  grid: { flex: 1, marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', alignContent: 'center' },
+  gridPhoto: { width: 132, height: 122, borderRadius: 22 },
+  caption: { marginTop: 5, textAlign: 'center', fontFamily: fonts.body, fontSize: 13, color: colors.ink },
+  quietRow: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: '#EFBFD2' },
+  quietText: { flex: 1, fontFamily: fonts.body, fontSize: 17, color: colors.ink },
+});

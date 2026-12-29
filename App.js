@@ -7,6 +7,7 @@ import Background from './src/Background';
 import GardenScreen from './src/GardenScreen';
 import HelloScreen from './src/HelloScreen';
 import JarScreen from './src/JarScreen';
+import RecapScreen from './src/RecapScreen';
 import TabBar from './src/TabBar';
 import { deletePhoto } from './src/photos';
 import { dayKey, load, makeWin, save } from './src/wins';
@@ -14,6 +15,7 @@ import { dayKey, load, makeWin, save } from './src/wins';
 const TABS = [
   { id: 'jar', label: 'My jar' },
   { id: 'garden', label: 'Garden' },
+  { id: 'recap', label: 'Recap' },
 ];
 
 export default function App() {
@@ -64,6 +66,7 @@ export default function App() {
             <>
               {tab === 'jar' && <JarScreen wins={wins} name={name} onAdd={addWin} onDelete={deleteWin} onRename={rename} />}
               {tab === 'garden' && <GardenScreen wins={wins} name={name} />}
+              {tab === 'recap' && <RecapScreen wins={wins} name={name} />}
               <TabBar tabs={TABS} current={tab} onChange={setTab} />
             </>
           )}
