@@ -4,16 +4,24 @@ import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold } from '@exp
 import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Background from './src/Background';
+import GardenScreen from './src/GardenScreen';
 import HelloScreen from './src/HelloScreen';
 import JarScreen from './src/JarScreen';
+import TabBar from './src/TabBar';
 import { deletePhoto } from './src/photos';
 import { dayKey, load, makeWin, save } from './src/wins';
+
+const TABS = [
+  { id: 'jar', label: 'My jar' },
+  { id: 'garden', label: 'Garden' },
+];
 
 export default function App() {
   const [fontsReady] = useFonts({ InstrumentSerif_400Regular_Italic, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
   const [wins, setWins] = useState(null); // null means "still loading"
   const [name, setName] = useState('Tilly');
   const [hello, setHello] = useState(false);
+  const [tab, setTab] = useState('jar');
 
   useEffect(() => {
     load('name', 'Tilly').then(setName);
@@ -53,7 +61,11 @@ export default function App() {
           {hello ? (
             <HelloScreen wins={wins} onStart={startDay} />
           ) : (
-            <JarScreen wins={wins} name={name} onAdd={addWin} onDelete={deleteWin} onRename={rename} />
+            <>
+              {tab === 'jar' && <JarScreen wins={wins} name={name} onAdd={addWin} onDelete={deleteWin} onRename={rename} />}
+              {tab === 'garden' && <GardenScreen wins={wins} name={name} />}
+              <TabBar tabs={TABS} current={tab} onChange={setTab} />
+            </>
           )}
         </SafeAreaView>
       </Background>
