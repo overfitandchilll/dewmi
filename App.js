@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Background from './src/Background';
 import Button from './src/Button';
+import TillyJar from './src/TillyJar';
 import { colors, fonts } from './src/theme';
 import { load, makeWin, save, winsInWeek } from './src/wins';
 
@@ -29,7 +30,7 @@ export default function App() {
     <SafeAreaProvider>
       <Background style={{ flex: 1 }}>
         <SafeAreaView style={{ flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.title, fontSize: 60, color: colors.ink }}>dewmi</Text>
+          <TillyJar count={winsInWeek(wins, new Date()).length} drops={wins.length} happy />
           <Text style={{ fontFamily: fonts.body, fontSize: 17, color: colors.soft }}>
             {winsInWeek(wins, new Date()).length} little wins this week
           </Text>
