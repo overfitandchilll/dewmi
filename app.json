@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "dewmi",
+    "name": "Dewmi",
     "slug": "dewmi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +22,19 @@
     },
     "plugins": [
       "expo-sharing",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Dewmi uses your photos so you can add them to your little wins."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Dewmi saves your weekly recap to your photos."
+        }
+      ]
     ]
   }
 }
