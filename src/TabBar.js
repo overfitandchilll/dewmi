@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { playSound } from './sounds';
 import { colors, fonts } from './theme';
 
 const ICONS = {
@@ -20,7 +21,7 @@ export default function TabBar({ tabs, current, onChange }) {
       {tabs.map((tab) => (
         <Pressable
           key={tab.id}
-          onPress={() => onChange(tab.id)}
+          onPress={() => { playSound('tap'); onChange(tab.id); }}
           accessibilityRole="tab"
           accessibilityState={{ selected: tab.id === current }}
           style={[styles.tab, tab.id === current && { backgroundColor: colors.lilac }]}

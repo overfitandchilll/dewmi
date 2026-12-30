@@ -6,6 +6,7 @@ import Button from './Button';
 import Sparkle from './Sparkle';
 import TillyJar from './TillyJar';
 import { photoUri } from './photos';
+import { playSound } from './sounds';
 import { colors, fonts, sparkleColors } from './theme';
 import { weekLabel, winsInWeek } from './wins';
 
@@ -27,6 +28,7 @@ export default function JarScreen({ wins, name, onAdd, onDelete, onRename }) {
       setTimeout(() => setDrops((n) => n + 1), 400),
       setTimeout(() => {
         setHappy(true);
+        playSound(big ? 'big' : `drop${(thisWeek.length % 5) + 1}`);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }, 1250),
       setTimeout(() => setHappy(false), 5000),

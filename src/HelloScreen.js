@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Button from './Button';
 import TillyJar from './TillyJar';
 import { photoUri } from './photos';
+import { playSound } from './sounds';
 import { colors, fonts } from './theme';
 import { dayKey, winsInWeek } from './wins';
 
@@ -49,8 +50,8 @@ export default function HelloScreen({ wins, onStart }) {
         </View>
       )}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
-        <Button light label="Another" onPress={() => setTurn(turn + 1)} style={{ flex: 1 }} />
-        <Button label="Start my day" onPress={onStart} style={{ flex: 2 }} />
+      <Button light label="Another" onPress={() => { playSound('tap'); setTurn(turn + 1); }} style={{ flex: 1 }} />
+      <Button label="Start my day" onPress={() => { playSound('hello'); onStart(); }} style={{ flex: 2 }} />
       </View>
     </View>
   );

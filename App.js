@@ -27,7 +27,7 @@ export default function App() {
 
   useEffect(() => {
     load('name', 'Tilly').then(setName);
-    load('lastHello', '').then((day) => setHello(day !== dayKey(new Date())));
+    setHello(true); // load('lastHello', '').then((day) => setHello(day !== dayKey(new Date()))); (show affirmations once a day)
     load('wins', []).then(setWins);
   }, []);
 

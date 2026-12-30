@@ -34,6 +34,14 @@
         {
           "savePhotosPermission": "Dewmi saves your weekly recap to your photos."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ]
   }
