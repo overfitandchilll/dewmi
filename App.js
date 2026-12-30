@@ -60,7 +60,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <Background style={{ flex: 1 }}>
+     <Background twinkle style={{ flex: 1 }}>
         <SafeAreaView style={{ flex: 1, paddingHorizontal: 24, paddingTop: 8 }}>
           {hello ? (
             <HelloScreen wins={wins} onStart={startDay} />
