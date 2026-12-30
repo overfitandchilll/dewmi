@@ -80,15 +80,24 @@ function TillySlide({ count, name }) {
   );
 }
 
-// Look at the week and decide which slides it needs.
+// Split a long list into even pages. 5 photos become 3 and 2, not 4 and 1.
+function pages(list, most) {
+  const total = Math.ceil(list.length / most);
+  return Array.from({ length: total }, (_, i) =>
+    list.slice(Math.round((i * list.length) / total), Math.round(((i + 1) * list.length) / total))
+  );
+}
+
+// Look at the week and make as many slides as it needs, so nothing gets left out.
 export function makeSlides(wins, name, label) {
   const photos = wins.filter((win) => win.photo);
-  const quiet = wins.filter((win) => !win.photo);
-  const big = wins.find((win) => win.big);
+  const quiet = wins.filter((win) => !win.photo && !win.big);
   const slides = [{ id: 'cover', view: <Cover photos={photos.slice(0, 3)} label={label} /> }];
-  if (photos.length >= 2) slides.push({ id: 'photos', view: <PhotoGrid photos={photos.slice(0, 4)} /> });
-  if (big) slides.push({ id: 'big', view: <BigWin win={big} /> });
-  if (quiet.length > 0) slides.push({ id: 'quiet', view: <QuietWins wins={quiet.slice(0, 6)} /> });
+  if (photos.length >= 2) {
+    pages(photos, 4).forEach((page, i) => slides.push({ id: `photos${i}`, view: <PhotoGrid photos={page} /> }));
+  }
+  wins.filter((win) => win.big).forEach((win) => slides.push({ id: `big${win.id}`, view: <BigWin win={win} /> }));
+  pages(quiet, 6).forEach((page, i) => slides.push({ id: `quiet${i}`, view: <QuietWins wins={page} /> }));
   slides.push({ id: 'tilly', view: <TillySlide count={wins.length} name={name} /> });
   return slides;
 }

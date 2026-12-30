@@ -4,6 +4,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 import Button from './Button';
+import PickPhotos from './PickPhotos';
 import { makeSlides, SLIDE } from './Slides';
 import { colors, fonts } from './theme';
 import { weekLabel, winsInWeek } from './wins';
@@ -17,13 +18,20 @@ export default function RecapScreen({ wins, name }) {
   const [weeksAgo, setWeeksAgo] = useState(0);
   const [current, setCurrent] = useState(0);
   const [skipped, setSkipped] = useState([]);
+  const [hidden, setHidden] = useState([]); // photos you left out
+  const [mix, setMix] = useState({}); // the shuffled order
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const pictures = useRef({});
 
   const day = new Date();
   day.setDate(day.getDate() - weeksAgo * 7);
   const week = winsInWeek(wins, day);
-  const slides = week.length > 0 ? makeSlides(week, name, weekLabel(day)) : [];
+  const withPhotos = week.filter((win) => win.photo);
+  const shown = week
+    .map((win) => (hidden.includes(win.id) ? { ...win, photo: null } : win))
+    .sort((a, b) => (mix[a.id] ?? 0) - (mix[b.id] ?? 0));
+  const slides = week.length > 0 ? makeSlides(shown, name, weekLabel(day)) : [];
   const slide = slides[Math.min(current, slides.length - 1)];
 
   // Take a sharp picture of one slide, sized for Instagram.
@@ -58,7 +66,17 @@ export default function RecapScreen({ wins, name }) {
     setWeeksAgo(ago);
     setCurrent(0);
     setSkipped([]);
+    setHidden([]);
+    setMix({});
   }
+
+  // Give every win a random place, and send the current cover photo to the back.
+  function shuffle() {
+    const cover = shown.find((win) => win.photo);
+    setMix(Object.fromEntries(week.map((win) => [win.id, win.id === cover?.id ? 1 : Math.random()])));
+  }
+
+  const togglePhoto = (id) => setHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id]);
 
   const toggle = (id) => setSkipped(skipped.includes(id) ? skipped.filter((x) => x !== id) : [...skipped, id]);
 
@@ -93,13 +111,26 @@ export default function RecapScreen({ wins, name }) {
               </View>
             ))}
           </ScrollView>
-          <Pressable onPress={() => toggle(slide.id)} hitSlop={8} accessibilityRole="button" style={{ padding: 10 }}>
-            <Text style={styles.link}>{skipped.includes(slide.id) ? 'Put this slide back' : 'Leave this slide out'}</Text>
-          </Pressable>
+          <View style={styles.links}>
+            {withPhotos.length > 1 && (
+              <Pressable onPress={shuffle} hitSlop={8} accessibilityRole="button">
+                <Text style={styles.link}>Shuffle</Text>
+              </Pressable>
+            )}
+            {withPhotos.length > 0 && (
+              <Pressable onPress={() => setPicking(true)} hitSlop={8} accessibilityRole="button">
+                <Text style={styles.link}>Pick photos</Text>
+              </Pressable>
+            )}
+            <Pressable onPress={() => toggle(slide.id)} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.link}>{skipped.includes(slide.id) ? 'Put slide back' : 'Leave slide out'}</Text>
+            </Pressable>
+          </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button light label="Save all" onPress={saveAll} disabled={busy || skipped.length === slides.length} style={{ flex: 1 }} />
+            <Button light label="Save all" onPress={saveAll} disabled={busy || slides.every((s) => skipped.includes(s.id))} style={{ flex: 1 }} />
             <Button label="Share this slide" onPress={shareSlide} disabled={busy} style={{ flex: 1.4 }} />
           </View>
+          <PickPhotos visible={picking} wins={withPhotos} hidden={hidden} onToggle={togglePhoto} onClose={() => setPicking(false)} />
         </>
       ) : (
         <Text style={styles.empty}>Drop a win in your jar and your recap will build itself here.</Text>
@@ -114,6 +145,7 @@ const styles = StyleSheet.create({
   switch: { marginTop: 10, padding: 4, flexDirection: 'row', gap: 4, borderRadius: 26, backgroundColor: colors.card },
   half: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   halfText: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  links: { paddingVertical: 10, flexDirection: 'row', justifyContent: 'center', gap: 22 },
   link: { textAlign: 'center', fontFamily: fonts.medium, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
   empty: { marginTop: 30, textAlign: 'center', fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.ink },
 });
