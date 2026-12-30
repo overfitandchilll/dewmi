@@ -26,15 +26,28 @@ function Cover({ photos, label }) {
   );
 }
 
-function PhotoGrid({ photos }) {
+// How many photos go in each row, for 1 photo up to 12.
+const ROWS = [
+  [1], [1, 1], [1, 2], [2, 2], [2, 3], [2, 2, 2],
+  [2, 3, 2], [3, 2, 3], [3, 3, 3], [3, 4, 3], [4, 3, 4], [4, 4, 4],
+];
+
+// One collage with every photo in it. The photos stretch to fill the slide.
+function Collage({ photos }) {
+  let used = 0;
+  const rows = ROWS[photos.length - 1].map((size) => photos.slice(used, (used += size)));
   return (
-    <View style={[styles.slide, { backgroundColor: '#FFFAFD', padding: 22 }]}>
+    <View style={[styles.slide, { backgroundColor: '#FFFAFD', padding: 16 }]}>
       <Text style={styles.heading}>little joys</Text>
-      <View style={styles.grid}>
-        {photos.map((win) => (
-          <View key={win.id} style={{ width: 132 }}>
-            <Image source={{ uri: photoUri(win.photo) }} style={styles.gridPhoto} />
-            <Text style={styles.caption} numberOfLines={1}>{win.text}</Text>
+      <View style={{ flex: 1, marginTop: 8, gap: 6 }}>
+        {rows.map((row, i) => (
+          <View key={i} style={{ flex: 1, flexDirection: 'row', gap: 6 }}>
+            {row.map((win) => (
+              <View key={win.id} style={styles.tile}>
+                <Image source={{ uri: photoUri(win.photo) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                <Text style={styles.caption} numberOfLines={1}>{win.text}</Text>
+              </View>
+            ))}
           </View>
         ))}
       </View>
@@ -80,7 +93,7 @@ function TillySlide({ count, name }) {
   );
 }
 
-// Split a long list into even pages. 5 photos become 3 and 2, not 4 and 1.
+// Split a long list into even pages. 7 quiet wins become 4 and 3, not 6 and 1.
 function pages(list, most) {
   const total = Math.ceil(list.length / most);
   return Array.from({ length: total }, (_, i) =>
@@ -94,7 +107,7 @@ export function makeSlides(wins, name, label) {
   const quiet = wins.filter((win) => !win.photo && !win.big);
   const slides = [{ id: 'cover', view: <Cover photos={photos.slice(0, 3)} label={label} /> }];
   if (photos.length >= 2) {
-    pages(photos, 4).forEach((page, i) => slides.push({ id: `photos${i}`, view: <PhotoGrid photos={page} /> }));
+    pages(photos, 12).forEach((page, i) => slides.push({ id: `photos${i}`, view: <Collage photos={page} /> }));
   }
   wins.filter((win) => win.big).forEach((win) => slides.push({ id: `big${win.id}`, view: <BigWin win={win} /> }));
   pages(quiet, 6).forEach((page, i) => slides.push({ id: `quiet${i}`, view: <QuietWins wins={page} /> }));
@@ -111,9 +124,8 @@ const styles = StyleSheet.create({
   heading: { textAlign: 'center', fontFamily: fonts.title, fontSize: 33, lineHeight: 40, color: colors.ink },
   winTitle: { textAlign: 'center', fontFamily: fonts.title, fontSize: 32, lineHeight: 35, color: colors.ink },
   note: { marginTop: 4, textAlign: 'center', fontFamily: fonts.body, fontSize: 14, color: colors.ink },
-  grid: { flex: 1, marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', alignContent: 'center' },
-  gridPhoto: { width: 132, height: 122, borderRadius: 22 },
-  caption: { marginTop: 5, textAlign: 'center', fontFamily: fonts.body, fontSize: 13, color: colors.ink },
+  tile: { flex: 1, borderRadius: 16, overflow: 'hidden', justifyContent: 'flex-end', alignItems: 'flex-start', backgroundColor: colors.lilac },
+  caption: { maxWidth: '90%', margin: 5, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.88)', fontFamily: fonts.medium, fontSize: 10.5, color: colors.ink },
   quietRow: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: '#EFBFD2' },
   quietText: { flex: 1, fontFamily: fonts.body, fontSize: 17, color: colors.ink },
 });

@@ -11,6 +11,7 @@ import RecapScreen from './src/RecapScreen';
 import TabBar from './src/TabBar';
 import { deletePhoto } from './src/photos';
 import { dayKey, load, makeWin, save } from './src/wins';
+import { playSound } from './src/sounds';
 
 const TABS = [
   { id: 'jar', label: 'My jar' },
@@ -26,6 +27,7 @@ export default function App() {
   const [tab, setTab] = useState('jar');
 
   useEffect(() => {
+    setTimeout(() => playSound('open'), 500);
     load('name', 'Tilly').then(setName);
     setHello(true); // load('lastHello', '').then((day) => setHello(day !== dayKey(new Date()))); (show affirmations once a day)
     load('wins', []).then(setWins);

@@ -4,6 +4,7 @@ import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(() => {});
 
 const players = {
+  open: createAudioPlayer(require('../assets/sounds/open.wav')),
   drop1: createAudioPlayer(require('../assets/sounds/drop1.wav')),
   drop2: createAudioPlayer(require('../assets/sounds/drop2.wav')),
   drop3: createAudioPlayer(require('../assets/sounds/drop3.wav')),
