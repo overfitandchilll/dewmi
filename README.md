@@ -6,6 +6,10 @@ Most to-do apps show you what you haven't done. Dewmi is a "done" list: every sm
 
 ![Four Dewmi screens: the daily hello, the jar, the garden and the weekly recap](docs/screens.png)
 
+
+https://github.com/user-attachments/assets/35fdcf1e-c422-460c-b2a9-f31800cc4e7b
+
+
 ## What it does
 
 - **My jar:** add a win, with a photo if you like, and watch Tilly grow, bounce and smile.
