@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MiniTilly from './MiniTilly';
+import SaveGarden from './SaveGarden';
 import { colors, fonts } from './theme';
 import { allWeeks, weekLabel } from './wins';
 
-export default function GardenScreen({ wins, name }) {
+const little = (count) => `${count} little ${count === 1 ? 'win' : 'wins'}`;
+
+export default function GardenScreen({ wins, name, onBringBack }) {
   const weeks = allWeeks(wins);
-  const [picked, setPicked] = useState(weeks.length - 1);
+  const [tapped, setTapped] = useState(null); // nothing tapped yet means the newest week
+  const picked = tapped ?? weeks.length - 1;
   const week = weeks[picked];
+
+  async function bringBack(garden) {
+    const count = await onBringBack(garden);
+    setTapped(null);
+    return count;
+  }
 
   return (
     <View style={{ flex: 1 }}>
@@ -18,10 +28,10 @@ export default function GardenScreen({ wins, name }) {
         {weeks.map((w, i) => (
           <Pressable
             key={i}
-            onPress={() => setPicked(i)}
+            onPress={() => setTapped(i)}
             accessibilityRole="button"
             accessibilityState={{ selected: i === picked }}
-            accessibilityLabel={`${weekLabel(w.start)}, ${w.wins.length} little wins`}
+            accessibilityLabel={`${weekLabel(w.start)}, ${little(w.wins.length)}`}
             style={[styles.cell, i === picked && { backgroundColor: colors.lilac }]}
           >
             <MiniTilly count={w.wins.length} index={i} />
@@ -30,7 +40,7 @@ export default function GardenScreen({ wins, name }) {
       </ScrollView>
       {week && (
         <View style={styles.details}>
-          <Text style={styles.when}>{weekLabel(week.start)}, {week.wins.length} little wins</Text>
+          <Text style={styles.when}>{weekLabel(week.start)}, {little(week.wins.length)}</Text>
           <ScrollView>
             {week.wins.length === 0 && <Text style={styles.what}>A quiet week. Those count too.</Text>}
             {week.wins.map((win) => (
@@ -39,6 +49,7 @@ export default function GardenScreen({ wins, name }) {
           </ScrollView>
         </View>
       )}
+      <SaveGarden wins={wins} name={name} onBringBack={bringBack} />
     </View>
   );
 }

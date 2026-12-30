@@ -50,6 +50,15 @@ export default function App() {
     await save('name', newName);
     setName(newName);
   }
+  // Add the wins from a garden file, skipping any that are already here.
+  async function bringBack(garden) {
+    const back = garden.wins.filter((win) => !wins.some((w) => w.id === win.id));
+    const next = [...wins, ...back].sort((a, b) => new Date(b.date) - new Date(a.date));
+    await save('wins', next);
+    if (wins.length === 0) await rename(garden.name);
+    setWins(next);
+    return back.length;
+  }
 
   async function startDay() {
     setHello(false);
@@ -67,7 +76,7 @@ export default function App() {
           ) : (
             <>
               {tab === 'jar' && <JarScreen wins={wins} name={name} onAdd={addWin} onDelete={deleteWin} onRename={rename} />}
-              {tab === 'garden' && <GardenScreen wins={wins} name={name} />}
+              {tab === 'garden' && <GardenScreen wins={wins} name={name} onBringBack={bringBack} />}
               {tab === 'recap' && <RecapScreen wins={wins} name={name} />}
               <TabBar tabs={TABS} current={tab} onChange={setTab} />
             </>
