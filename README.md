@@ -53,6 +53,6 @@ Dewmi works on my iPhone and is still a personal project. It isn't on the App St
 
 ## About
 
-Designed and built by Manasa Prakash. This was my first mobile app, and I used Claude, Anthropic's AI Assistant to help with debugging.
+Designed and built by Manasa Prakash. This was my first mobile app, and I used Claude, Anthropic's AI Assistant, to help with debugging and connectors.
 
 The app started from Expo's blank template. Its license is in `LICENSE-expo-template`. Everything else, including Tilly, the icon and the sounds, is © 2026 Manasa Prakash.
